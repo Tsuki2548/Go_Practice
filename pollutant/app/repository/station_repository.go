@@ -17,18 +17,18 @@ type stationRepositoryAir4thai struct {
 //go:generate mockery --name StationRepositoryAir4thai --output ./mocks
 type StationRepositoryAir4thai interface {
 	GetStations(ctx context.Context) (*model.StationsAir4thai, error)
-	GetStationsByStationType(ctx context.Context, stationType string) (*model.StationsAir4thai, error)
+	GetStationsByType(ctx context.Context, stationType string) (*model.StationsAir4thai, error)
 }
 
 func NewStationRepositoryAir4thai(client *http.Client, url string) StationRepositoryAir4thai {
 	return stationRepositoryAir4thai{client: client, url: url}
 }
 
-func (r stationRepositoryAir4thai) GetStations(ctx context.Context) (*model.StationsAir4thai, error) {
+func (repo stationRepositoryAir4thai) GetStations(ctx context.Context) (*model.StationsAir4thai, error) {
 	req, err := http.NewRequestWithContext(
 		ctx,
 		http.MethodGet,
-		r.url,
+		repo.url,
 		nil,
 	)
 	if err != nil {
@@ -36,7 +36,7 @@ func (r stationRepositoryAir4thai) GetStations(ctx context.Context) (*model.Stat
 	}
 
 	req.Header.Set("Accept", "application/json")
-	resp, err := r.client.Do(req)
+	resp, err := repo.client.Do(req)
 	if err != nil {
 		return nil, err
 	}
@@ -55,8 +55,8 @@ func (r stationRepositoryAir4thai) GetStations(ctx context.Context) (*model.Stat
 	return &result, nil
 }
 
-func (r stationRepositoryAir4thai) GetStationsByStationType(ctx context.Context, stationType string) (*model.StationsAir4thai, error) {
-	result, err := r.GetStations(ctx)
+func (repo stationRepositoryAir4thai) GetStationsByType(ctx context.Context, stationType string) (*model.StationsAir4thai, error) {
+	result, err := repo.GetStations(ctx)
 	if err != nil {
 		return nil, err
 	}

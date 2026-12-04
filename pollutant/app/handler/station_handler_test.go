@@ -143,27 +143,30 @@ func (h *StationHandlerTestSuite) TestGetStations() {
 		},
 	}
 
-	for _, c := range testcase {
-		h.T().Run(c.name, func(t *testing.T) {
-			req := httptest.NewRequest(http.MethodGet, c.reqString, nil).
+	for _, currentcase := range testcase {
+		h.T().Run(currentcase.name, func(testing *testing.T) {
+			//Arrange
+			req := httptest.NewRequest(http.MethodGet, currentcase.reqString, nil).
 				WithContext(h.ctx)
 			rec := httptest.NewRecorder()
 			echoCtx := echo.New().NewContext(req, rec)
 
-			svc := mocks.NewStationService(t)
-			svc.On("GetStations", req.Context()).Return(c.serviceResult, c.serviceErr)
+			svc := mocks.NewStationService(testing)
+			svc.On("GetStations", req.Context()).Return(currentcase.serviceResult, currentcase.serviceErr)
 			hdl := handler.NewStationHandler(svc)
 
+			//Actual
 			err := hdl.GetStations(echoCtx)
 
-			assert.NoError(t, err)
-			assert.Equal(t, c.wantCode, rec.Code)
-			assert.JSONEq(t, c.wantJSON, rec.Body.String())
+			//Assert
+			assert.NoError(testing, err)
+			assert.Equal(testing, currentcase.wantCode, rec.Code)
+			assert.JSONEq(testing, currentcase.wantJSON, rec.Body.String())
 		})
 	}
 }
 
-func (h *StationHandlerTestSuite) TestGetStationsByTypeEmptyType() {
+func (h *StationHandlerTestSuite) TestGetStationsByType_Case_EmptyType() {
 	h.T().Run("get stations by type with empty type", func(t *testing.T) {
 		// Arrange
 		req := httptest.NewRequest(
@@ -175,14 +178,14 @@ func (h *StationHandlerTestSuite) TestGetStationsByTypeEmptyType() {
 		svc := mocks.NewStationService(t)
 		hdl := handler.NewStationHandler(svc)
 
-		// Act
-		err := hdl.GetStationsByStationType(echoCtx)
+		// Actual
+		err := hdl.GetStationsByType(echoCtx)
 
 		// Assert
 		assert.NoError(t, err)
 		assert.Equal(t, http.StatusBadRequest, rec.Code)
 		assert.Empty(t, rec.Body.String())
-		svc.AssertNumberOfCalls(t, "GetStationsByStationType", 0)
+		svc.AssertNumberOfCalls(t, "GetStationsByType", 0)
 	})
 }
 
@@ -302,27 +305,27 @@ func (h *StationHandlerTestSuite) TestGetStationsByType() {
 		},
 	}
 
-	for _, c := range testcase {
-		h.T().Run(c.name, func(t *testing.T) {
-			req := httptest.NewRequest(http.MethodGet, c.reqString, nil).
+	for _, currentcase := range testcase {
+		h.T().Run(currentcase.name, func(testing *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, currentcase.reqString, nil).
 				WithContext(h.ctx)
 			rec := httptest.NewRecorder()
 			echoCtx := echo.New().NewContext(req, rec)
 
-			svc := mocks.NewStationService(t)
-			svc.On("GetStationsByStationType", req.Context(), c.stationType).Return(c.serviceResult, c.serviceErr).Once()
+			svc := mocks.NewStationService(testing)
+			svc.On("GetStationsByType", req.Context(), currentcase.stationType).Return(currentcase.serviceResult, currentcase.serviceErr).Once()
 			hdl := handler.NewStationHandler(svc)
 
-			err := hdl.GetStationsByStationType(echoCtx)
+			err := hdl.GetStationsByType(echoCtx)
 
-			assert.NoError(t, err)
-			assert.Equal(t, c.wantCode, rec.Code)
-			assert.JSONEq(t, c.wantJSON, rec.Body.String())
+			assert.NoError(testing, err)
+			assert.Equal(testing, currentcase.wantCode, rec.Code)
+			assert.JSONEq(testing, currentcase.wantJSON, rec.Body.String())
 		})
 	}
 }
 
-func (h *StationHandlerTestSuite) TestGetTypeOfStations() {
+func (h *StationHandlerTestSuite) TestGetStationTypes() {
 	type tests struct {
 		name          string
 		reqString     string
@@ -354,22 +357,22 @@ func (h *StationHandlerTestSuite) TestGetTypeOfStations() {
 		},
 	}
 
-	for _, c := range testcase {
-		h.T().Run(c.name, func(t *testing.T) {
-			req := httptest.NewRequest(http.MethodGet, c.reqString, nil).
+	for _, currentcase := range testcase {
+		h.T().Run(currentcase.name, func(testing *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, currentcase.reqString, nil).
 				WithContext(h.ctx)
 			rec := httptest.NewRecorder()
 			echoCtx := echo.New().NewContext(req, rec)
 
-			svc := mocks.NewStationService(t)
-			svc.On("GetTypeOfStations", req.Context()).Return(c.serviceResult, c.serviceErr).Once()
+			svc := mocks.NewStationService(testing)
+			svc.On("GetStationTypes", req.Context()).Return(currentcase.serviceResult, currentcase.serviceErr).Once()
 			hdl := handler.NewStationHandler(svc)
 
-			err := hdl.GetTypeOfStations(echoCtx)
+			err := hdl.GetStationTypes(echoCtx)
 
-			assert.NoError(t, err)
-			assert.Equal(t, c.wantCode, rec.Code)
-			assert.JSONEq(t, c.wantJSON, rec.Body.String())
+			assert.NoError(testing, err)
+			assert.Equal(testing, currentcase.wantCode, rec.Code)
+			assert.JSONEq(testing, currentcase.wantJSON, rec.Body.String())
 		})
 	}
 }

@@ -44,12 +44,12 @@ func (_m *StationRepositoryAir4thai) GetStations(ctx context.Context) (*model.St
 	return r0, r1
 }
 
-// GetStationsByStationType provides a mock function with given fields: ctx, stationType
-func (_m *StationRepositoryAir4thai) GetStationsByStationType(ctx context.Context, stationType string) (*model.StationsAir4thai, error) {
+// GetStationsByType provides a mock function with given fields: ctx, stationType
+func (_m *StationRepositoryAir4thai) GetStationsByType(ctx context.Context, stationType string) (*model.StationsAir4thai, error) {
 	ret := _m.Called(ctx, stationType)
 
 	if len(ret) == 0 {
-		panic("no return value specified for GetStationsByStationType")
+		panic("no return value specified for GetStationsByType")
 	}
 
 	var r0 *model.StationsAir4thai

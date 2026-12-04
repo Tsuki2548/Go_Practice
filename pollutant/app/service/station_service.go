@@ -13,16 +13,16 @@ type stationService struct {
 //go:generate mockery --name StationService --output ./mocks
 type StationService interface {
 	GetStations(ctx context.Context) ([]model.StationResponse, error)
-	GetStationsByStationType(ctx context.Context, stationType string) ([]model.StationResponse, error)
-	GetTypeOfStations(ctx context.Context) (model.TypeOfStations, error)
+	GetStationsByType(ctx context.Context, stationType string) ([]model.StationResponse, error)
+	GetStationTypes(ctx context.Context) (model.TypeOfStations, error)
 }
 
 func NewStationService(stationRepo repository.StationRepositoryAir4thai) StationService {
 	return stationService{stationRepo: stationRepo}
 }
 
-func (s stationService) GetStations(ctx context.Context) ([]model.StationResponse, error) {
-	stations, err := s.stationRepo.GetStations(ctx)
+func (service stationService) GetStations(ctx context.Context) ([]model.StationResponse, error) {
+	stations, err := service.stationRepo.GetStations(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -35,8 +35,8 @@ func (s stationService) GetStations(ctx context.Context) ([]model.StationRespons
 	return result, err
 }
 
-func (s stationService) GetStationsByStationType(ctx context.Context, stationType string) ([]model.StationResponse, error) {
-	stations, err := s.stationRepo.GetStationsByStationType(ctx, stationType)
+func (service stationService) GetStationsByType(ctx context.Context, stationType string) ([]model.StationResponse, error) {
+	stations, err := service.stationRepo.GetStationsByType(ctx, stationType)
 	if err != nil {
 		return nil, err
 	}
@@ -49,8 +49,8 @@ func (s stationService) GetStationsByStationType(ctx context.Context, stationTyp
 	return result, err
 }
 
-func (s stationService) GetTypeOfStations(ctx context.Context) (model.TypeOfStations, error) {
-	stations, err := s.GetStations(ctx)
+func (service stationService) GetStationTypes(ctx context.Context) (model.TypeOfStations, error) {
+	stations, err := service.GetStations(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -60,8 +60,8 @@ func (s stationService) GetTypeOfStations(ctx context.Context) (model.TypeOfStat
 
 	for _, station := range stations {
 		stationType := station.StationType
-		_, exists := seen[stationType]
-		if exists {
+		_, alreadySeen := seen[stationType]
+		if alreadySeen {
 			continue
 		}
 

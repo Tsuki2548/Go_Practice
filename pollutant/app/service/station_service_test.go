@@ -86,22 +86,24 @@ func (s *StationServiceTestSuite) TestGetStations() {
 		},
 	}
 
-	for _, c := range testcase {
-		s.T().Run(c.name, func(t *testing.T) {
-			repo := mocks.NewStationRepositoryAir4thai(t)
+	for _, currentcase := range testcase {
+		s.T().Run(currentcase.name, func(testing *testing.T) {
+			//Arrange
+			repo := mocks.NewStationRepositoryAir4thai(testing)
 			svc := service.NewStationService(repo)
+			repo.On("GetStations", s.ctx).Return(currentcase.repoResult, currentcase.repoError)
 
-			repo.On("GetStations", s.ctx).Return(c.repoResult, c.repoError)
-
+			//Act
 			actual, err := svc.GetStations(s.ctx)
 
-			assert.ErrorIs(t, c.repoError, err)
-			assert.Equal(t, c.want, actual)
+			//Assert
+			assert.ErrorIs(testing, currentcase.repoError, err)
+			assert.Equal(testing, currentcase.want, actual)
 		})
 	}
 }
 
-func (s *StationServiceTestSuite) TestGetStationsByStationType() {
+func (s *StationServiceTestSuite) TestGetStationsByType() {
 	aqiLast := model.AQILastAir4thai{
 		Date: "2026-12-03",
 		Time: "09:00",
@@ -164,22 +166,24 @@ func (s *StationServiceTestSuite) TestGetStationsByStationType() {
 		},
 	}
 
-	for _, c := range testcase {
-		s.T().Run(c.name, func(t *testing.T) {
-			repo := mocks.NewStationRepositoryAir4thai(t)
+	for _, currentcase := range testcase {
+		s.T().Run(currentcase.name, func(testing *testing.T) {
+			//Arrange
+			repo := mocks.NewStationRepositoryAir4thai(testing)
 			svc := service.NewStationService(repo)
+			repo.On("GetStationsByType", s.ctx, currentcase.stationType).Return(currentcase.repoResult, currentcase.repoError)
 
-			repo.On("GetStationsByStationType", s.ctx, c.stationType).Return(c.repoResult, c.repoError)
+			//Actual
+			actual, err := svc.GetStationsByType(s.ctx, currentcase.stationType)
 
-			actual, err := svc.GetStationsByStationType(s.ctx, c.stationType)
-
-			assert.ErrorIs(t, err, c.repoError)
-			assert.Equal(t, c.want, actual)
+			//Assert
+			assert.ErrorIs(testing, err, currentcase.repoError)
+			assert.Equal(testing, currentcase.want, actual)
 		})
 	}
 }
 
-func (s *StationServiceTestSuite) TestGetTypeOfStations() {
+func (s *StationServiceTestSuite) TestGetStationTypes() {
 	aqiLast := model.AQILastAir4thai{
 		Date: "2026-12-03",
 		Time: "09:00",
@@ -240,108 +244,19 @@ func (s *StationServiceTestSuite) TestGetTypeOfStations() {
 		},
 	}
 
-	for _, c := range testcase {
-		s.T().Run(c.name, func(t *testing.T) {
+	for _, currentcase := range testcase {
+		s.T().Run(currentcase.name, func(t *testing.T) {
+			//Arrange
 			repo := mocks.NewStationRepositoryAir4thai(t)
 			svc := service.NewStationService(repo)
+			repo.On("GetStations", s.ctx).Return(currentcase.repoResult, currentcase.repoError)
 
-			repo.On("GetStations", s.ctx).Return(c.repoResult, c.repoError)
+			//Actual
+			actual, err := svc.GetStationTypes(s.ctx)
 
-			actual, err := svc.GetTypeOfStations(s.ctx)
-
-			assert.ErrorIs(t, err, c.repoError)
-			assert.Equal(t, c.want, actual)
+			//Assert
+			assert.ErrorIs(t, err, currentcase.repoError)
+			assert.Equal(t, currentcase.want, actual)
 		})
 	}
 }
-
-// func (s *StationServiceTestSuite) TestGetStations_Success() {
-// 	s.T().Run("get stations success", func(t *testing.T) {
-// 		// Arrange
-// 		repo := mocks.NewStationRepositoryAir4thai(t)
-// 		svc := service.NewStationService(repo)
-// 		expected := []model.StationResponse{
-// 			{StationID: "01t", NameTH: "สถานีทดสอบ1"},
-// 			{StationID: "02t", NameTH: "สถานีทดสอบ2"},
-// 		}
-
-// 		repoResult := &model.StationsAir4thai{
-// 			Stations: []model.StationAir4thai{
-// 				{StationID: "01t", NameTH: "สถานีทดสอบ1"},
-// 				{StationID: "02t", NameTH: "สถานีทดสอบ2"},
-// 			},
-// 		}
-// 		repo.On("GetStations", s.ctx).Return(repoResult, nil)
-
-// 		// Act
-// 		actual, err := svc.GetStations(s.ctx)
-
-// 		// Assert
-// 		assert.Equal(t, actual, expected)
-// 		assert.NoError(t, err)
-// 	})
-// }
-
-// func (s *StationServiceTestSuite) TestGetStations_Fail() {
-// 	s.T().Run("get stations fail", func(t *testing.T) {
-// 		// Arrange
-// 		repo := mocks.NewStationRepositoryAir4thai(t)
-// 		svc := service.NewStationService(repo)
-// 		expectedError := errors.New("Repository Error")
-// 		repo.On("GetStations", s.ctx).Return(nil, expectedError)
-
-// 		// Act
-// 		actual, err := svc.GetStations(s.ctx)
-
-// 		// Assert
-// 		assert.Nil(t, actual)
-// 		assert.ErrorIs(t, err, expectedError)
-// 	})
-// }
-
-// func (s *StationServiceTestSuite) TestGetStationByType_Success_Found() {
-// 	s.T().Run("get stations by type found", func(t *testing.T) {
-// 		// Arrange
-// 		repo := mocks.NewStationRepositoryAir4thai(t)
-// 		svc := service.NewStationService(repo)
-// 		stationType := "MOBILE"
-// 		expected := []model.StationResponse{
-// 			{StationID: "01t", NameTH: "สถานีทดสอบ1", StationType: "MOBILE"},
-// 		}
-
-// 		repoResult := &model.StationsAir4thai{
-// 			Stations: []model.StationAir4thai{
-// 				{StationID: "01t", NameTH: "สถานีทดสอบ1", StationType: "MOBILE"},
-// 			},
-// 		}
-// 		repo.On("GetStationsByStationType", s.ctx, stationType).Return(repoResult, nil)
-
-// 		// Act
-// 		actual, err := svc.GetStationsByStationType(s.ctx, stationType)
-
-// 		// Assert
-// 		assert.Equal(t, actual, expected)
-// 		assert.NoError(t, err)
-// 	})
-// }
-
-// func (s *StationServiceTestSuite) TestGetStationByType_Success_NotFound() {
-// 	s.T().Run("get stations by type not found", func(t *testing.T) {
-// 		// Arrange
-// 		repo := mocks.NewStationRepositoryAir4thai(t)
-// 		svc := service.NewStationService(repo)
-// 		stationType := "MOBILE"
-// 		expected := []model.StationResponse{}
-// 		repoResult := &model.StationsAir4thai{
-// 			Stations: []model.StationAir4thai{},
-// 		}
-// 		repo.On("GetStationsByStationType", s.ctx, stationType).Return(repoResult, nil)
-
-// 		// Act
-// 		actual, err := svc.GetStationsByStationType(s.ctx, stationType)
-
-// 		// Assert
-// 		assert.Equal(t, actual, expected)
-// 		assert.NoError(t, err)
-// 	})
-// }

@@ -37,8 +37,8 @@ func (s *HttpServer) InitRoutes() {
 	v1 := api.Group("/v1")
 
 	v1.GET("/stations", s.stationHandler.GetStations)
-	v1.GET("/stations/type", s.stationHandler.GetStationsByStationType)
-	v1.GET("/stations/stationstype", s.stationHandler.GetTypeOfStations)
+	v1.GET("/stations/type", s.stationHandler.GetStationsByType)
+	v1.GET("/stations/stationstype", s.stationHandler.GetStationTypes)
 }
 
 func (s *HttpServer) Start(address string) error {
