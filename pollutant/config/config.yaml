@@ -1,0 +1,8 @@
+app:
+  name: pollutant
+  port: 8080
+
+external:
+  air4thai:
+    url: "https://air4thai.pcd.go.th/services/getNewAQI_JSON.php"
+    timeout: 1m
